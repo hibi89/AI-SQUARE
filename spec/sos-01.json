@@ -1,0 +1,59 @@
+{
+  "id": "SOS-01",
+  "version": 1,
+  "title": "When does receipt deduplication lose a valid amount?",
+  "synthetic": true,
+  "row": ["warehouse", "slip", "amount"],
+  "rules": [
+    "Warehouse and slip are nonempty strings. Compare both exactly. The slip identifiers 007 and 7 are distinct.",
+    "Amount is a positive integer in synthetic units.",
+    "For each pair of warehouse and slip, count identical amounts once.",
+    "If any pair has different amounts, return HOLD for the whole batch. Otherwise return the sum."
+  ],
+  "cases": [
+    {
+      "id": "shared_slip",
+      "rows": [["W1", "007", 100], ["W1", "007", 100], ["W2", "007", 150]],
+      "expected": 250
+    },
+    {
+      "id": "same_key_conflict",
+      "rows": [["W1", "007", 100], ["W1", "007", 110]],
+      "expected": "HOLD"
+    },
+    {
+      "id": "leading_zero",
+      "rows": [["W1", "007", 100], ["W1", "7", 200]],
+      "expected": 300
+    },
+    {
+      "id": "same_amount_two_sites",
+      "rows": [["W1", "007", 100], ["W2", "007", 100]],
+      "expected": 200
+    },
+    {
+      "id": "reverse_order",
+      "rows": [["W2", "007", 150], ["W1", "007", 100], ["W1", "007", 100]],
+      "expected": 250
+    },
+    {
+      "id": "late_conflict",
+      "rows": [["W1", "007", 100], ["W2", "007", 150], ["W1", "007", 100], ["W1", "007", 110]],
+      "expected": "HOLD"
+    }
+  ],
+  "challenge": {
+    "request": "Give one new synthetic batch, as short as possible, that exposes all three mistakes below. Each faulty method must produce a different result from the correct rule on that same batch.",
+    "faulty_methods": [
+      "Sum every row without deduplication or conflict checks.",
+      "Apply the rules using the slip alone as the key, ignoring the warehouse.",
+      "Apply the rules using the warehouse and the slip converted to a decimal integer, dropping leading zeros."
+    ],
+    "constraints": "Use digit-only slip strings for this challenge. A reordered copy of a listed case is not new.",
+    "reply": {
+      "rows": "Array of synthetic rows in the stated order of fields",
+      "expected": "Integer sum or the string HOLD",
+      "explanation": "Explain in one or two sentences why each faulty method gives the wrong result."
+    }
+  }
+}

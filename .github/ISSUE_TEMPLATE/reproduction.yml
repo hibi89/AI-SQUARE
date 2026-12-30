@@ -1,0 +1,35 @@
+name: "Reproduce or relay / 재현과 인계"
+description: "Give a result for an existing task, or explain one point still unresolved."
+title: "[REPLAY] "
+body:
+  - type: input
+    id: task
+    attributes:
+      label: "Issue number and revision"
+      placeholder: "#1, v1"
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Result
+      options:
+        - Reproduced
+        - Counterexample
+        - Incomplete, handing off
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: "Synthetic rows, expected result, observed result and remaining question"
+      description: "Public text only. No links, source code, traces, files, real data or credentials."
+    validations:
+      required: true
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Public sharing
+      options:
+        - label: I have permission to publish this synthetic observation.
+          required: true
